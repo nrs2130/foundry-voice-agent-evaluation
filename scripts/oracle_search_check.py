@@ -2,7 +2,7 @@
 
 Measures the ceiling of the entity-resolution stage on its own:
 
-    python scripts/oracle_search_check.py --suite regression --profile sire-rrf-v1
+    python scripts/oracle_search_check.py --suite regression --profile voicekit-rrf-v1
 """
 
 from __future__ import annotations
@@ -16,9 +16,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sire_eval.dataset import read_jsonl  # noqa: E402
-from sire_eval.search_client import PROFILES, SireSearchClient  # noqa: E402
-from sire_eval.settings import DATASETS_DIR  # noqa: E402
+from voice_eval.dataset import read_jsonl  # noqa: E402
+from voice_eval.search_client import PROFILES, VoiceKitSearchClient  # noqa: E402
+from voice_eval.settings import DATASETS_DIR  # noqa: E402
 
 _DEPT = re.compile(r"^(?P<name>.+?)\s+(?:in|from)\s+(?P<dept>.+)$")
 
@@ -35,16 +35,16 @@ def oracle_args(mention: str, entity_type: str, phrase: str) -> dict:
 async def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--suite", default="regression")
-    parser.add_argument("--profile", default="sire-rrf-v1", choices=list(PROFILES))
+    parser.add_argument("--profile", default="voicekit-rrf-v1", choices=list(PROFILES))
     parser.add_argument("--limit", type=int, default=0)
     args = parser.parse_args()
 
-    cases = [c for c in read_jsonl(DATASETS_DIR / f"sire-{args.suite}" / "cases.jsonl") if c["expected_entities"]]
+    cases = [c for c in read_jsonl(DATASETS_DIR / f"voicekit-{args.suite}" / "cases.jsonl") if c["expected_entities"]]
     if args.limit:
         cases = cases[: args.limit]
     stats = collections.defaultdict(lambda: collections.Counter())
     misses = []
-    async with SireSearchClient(profile=args.profile) as client:
+    async with VoiceKitSearchClient(profile=args.profile) as client:
         sem = asyncio.Semaphore(6)
 
         async def run(case):

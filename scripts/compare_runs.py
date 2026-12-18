@@ -21,9 +21,9 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sire_eval.runs import load_run, resolve_run_dir  # noqa: E402
-from sire_eval.scoring import METRICS, THRESHOLDS, aggregate, paired_flips, regression_p_value, score_row  # noqa: E402
-from sire_eval.settings import AGENT_DIR  # noqa: E402
+from voice_eval.runs import load_run, resolve_run_dir  # noqa: E402
+from voice_eval.scoring import METRICS, THRESHOLDS, aggregate, paired_flips, regression_p_value, score_row  # noqa: E402
+from voice_eval.settings import AGENT_DIR  # noqa: E402
 
 
 def lane_key(row: dict) -> str:

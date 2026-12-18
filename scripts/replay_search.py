@@ -1,6 +1,6 @@
 """Re-run only the directory search of an existing run with a different search profile.
 
-    python scripts/replay_search.py latest:smoke --search-profile sire-rrf-v2
+    python scripts/replay_search.py latest:smoke --search-profile voicekit-rrf-v2
 
 The transcript, intent and tool-call arguments are kept from the source run (speech and LLM
 behaviour held constant); every search_user / search_group call is re-executed with the new
@@ -18,13 +18,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sire_eval.agent_spec import SEARCH_TOOLS  # noqa: E402
-from sire_eval.runs import load_run, new_run_dir, print_local_summary, resolve_run_dir, save_run, submit_run_dir  # noqa: E402
-from sire_eval.search_client import PROFILES, SireSearchClient, tool_payload  # noqa: E402
-from sire_eval.settings import load_settings  # noqa: E402
+from voice_eval.agent_spec import SEARCH_TOOLS  # noqa: E402
+from voice_eval.runs import load_run, new_run_dir, print_local_summary, resolve_run_dir, save_run, submit_run_dir  # noqa: E402
+from voice_eval.search_client import PROFILES, VoiceKitSearchClient, tool_payload  # noqa: E402
+from voice_eval.settings import load_settings  # noqa: E402
 
 
-async def replay_row(row: dict, search: SireSearchClient, sem: asyncio.Semaphore, label: str) -> dict:
+async def replay_row(row: dict, search: VoiceKitSearchClient, sem: asyncio.Semaphore, label: str) -> dict:
     predicted, candidates, retrieved, tool_results, search_ms = [], [], {}, [], 0.0
     for idx, call in enumerate(row.get("tool_calls") or []):
         if call.get("name") not in SEARCH_TOOLS:
@@ -67,7 +67,7 @@ async def main() -> None:
     rows, info = load_run(source)
     label = args.label or f"{info.get('label', source.name)} + search {args.search_profile}"
     started = time.perf_counter()
-    async with SireSearchClient(load_settings(), profile=args.search_profile) as search:
+    async with VoiceKitSearchClient(load_settings(), profile=args.search_profile) as search:
         await search.warmup()
         sem = asyncio.Semaphore(6)
         new_rows = await asyncio.gather(*(replay_row(r, search, sem, label) for r in rows))

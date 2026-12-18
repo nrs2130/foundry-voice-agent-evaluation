@@ -8,7 +8,7 @@ regression gates. It is written for teams who want to reuse the approach for the
 - **[docs/evaluation-design.md](docs/evaluation-design.md)**: metric definitions and design rationale.
 - **This guide**: the end-to-end build, in order, with the files and Foundry objects behind each step.
 
-The examples use the demo scenario (SIRE, a clinician voice command router that detects an intent and resolves
+The examples use the demo scenario (VoiceKit, a clinician voice command router that detects an intent and resolves
 a person or group against Azure AI Search), but every step names what is scenario-specific and what to change
 for your own agent.
 
@@ -40,14 +40,14 @@ for your own agent.
 
 | File | Role in the evaluation | Reuse |
 |---|---|---|
-| [`sire_eval/grader_functions.py`](sire_eval/grader_functions.py) | The custom metric logic: one `grade_*(sample, item) -> float` per metric. Shipped verbatim to Foundry as evaluator code and imported locally. | Pattern as-is; replace the metrics with yours. |
-| [`sire_eval/textnorm.py`](sire_eval/textnorm.py) | Transcript normalization, WER, exact match and entity-word recall used by the STT graders. Prepended to every evaluator's code. | As-is for any speech-to-text scoring (tune the normalization rules to your domain). |
-| [`sire_eval/evaluators.py`](sire_eval/evaluators.py) | Evaluator catalog (`EVALUATORS`), scorecards (`EVAL_GROUPS`), registration with versioning (`register_evaluators`), version pinning and testing-criteria builder (`testing_criteria`). | As-is; edit the two lists. |
-| [`sire_eval/foundry_evals.py`](sire_eval/foundry_evals.py) | Eval item schema (`ITEM_FIELDS`), row projection (`to_eval_item`), scorecard creation (`ensure_eval_group`), run submission (inline or file upload), waiting, transient-error retries, output download. | As-is; edit `ITEM_FIELDS`. |
-| [`sire_eval/runs.py`](sire_eval/runs.py) | Local run folders (`agent/.foundry/results/<run>/`), run naming/metadata, submit and collect orchestration. | As-is. |
-| [`sire_eval/scoring.py`](sire_eval/scoring.py) | Local scoring with the same graders, per-lane breakdowns, paired McNemar test for regression gates. | As-is; edit `METRICS`. |
-| [`sire_eval/settings.py`](sire_eval/settings.py) | `.env` loading, paths, credentials, the `Foundry-Features: Evaluations=V1Preview` header. | As-is. |
-| [`sire_eval/dataset.py`](sire_eval/dataset.py) | Gold case model (`build_case`) and Voice Live harness rows (`harness_row`). | Adapt `build_case` to your corpus format. |
+| [`voice_eval/grader_functions.py`](voice_eval/grader_functions.py) | The custom metric logic: one `grade_*(sample, item) -> float` per metric. Shipped verbatim to Foundry as evaluator code and imported locally. | Pattern as-is; replace the metrics with yours. |
+| [`voice_eval/textnorm.py`](voice_eval/textnorm.py) | Transcript normalization, WER, exact match and entity-word recall used by the STT graders. Prepended to every evaluator's code. | As-is for any speech-to-text scoring (tune the normalization rules to your domain). |
+| [`voice_eval/evaluators.py`](voice_eval/evaluators.py) | Evaluator catalog (`EVALUATORS`), scorecards (`EVAL_GROUPS`), registration with versioning (`register_evaluators`), version pinning and testing-criteria builder (`testing_criteria`). | As-is; edit the two lists. |
+| [`voice_eval/foundry_evals.py`](voice_eval/foundry_evals.py) | Eval item schema (`ITEM_FIELDS`), row projection (`to_eval_item`), scorecard creation (`ensure_eval_group`), run submission (inline or file upload), waiting, transient-error retries, output download. | As-is; edit `ITEM_FIELDS`. |
+| [`voice_eval/runs.py`](voice_eval/runs.py) | Local run folders (`agent/.foundry/results/<run>/`), run naming/metadata, submit and collect orchestration. | As-is. |
+| [`voice_eval/scoring.py`](voice_eval/scoring.py) | Local scoring with the same graders, per-lane breakdowns, paired McNemar test for regression gates. | As-is; edit `METRICS`. |
+| [`voice_eval/settings.py`](voice_eval/settings.py) | `.env` loading, paths, credentials, the `Foundry-Features: Evaluations=V1Preview` header. | As-is. |
+| [`voice_eval/dataset.py`](voice_eval/dataset.py) | Gold case model (`build_case`) and Voice Live harness rows (`harness_row`). | Adapt `build_case` to your corpus format. |
 | [`tests/test_graders.py`](tests/test_graders.py) | Unit tests for normalizer, graders, shipped evaluator code, gate statistics, retry logic. | Pattern as-is. |
 
 ### Command-line steps
@@ -73,15 +73,15 @@ for your own agent.
 | [`agent/regression-gates.yaml`](agent/regression-gates.yaml) | Allowed drop per metric, significance level, latency growth budget. |
 | [`.env.example`](.env.example) | Project endpoint, subscription, judge deployment, search endpoint, corpus paths. |
 | [`requirements.txt`](requirements.txt) / [`requirements-dev.txt`](requirements-dev.txt) | `azure-ai-projects[voice]`, `azure-identity`, `openai`, `pytest`, ... |
-| [`agent/instructions.md`](agent/instructions.md), [`agent/intents.yaml`](agent/intents.yaml), [`sire_eval/agent_spec.py`](sire_eval/agent_spec.py) | Agent prompt, intent catalog and tool definitions. The tool definitions are also sent to the LLM judges. |
+| [`agent/instructions.md`](agent/instructions.md), [`agent/intents.yaml`](agent/intents.yaml), [`voice_eval/agent_spec.py`](voice_eval/agent_spec.py) | Agent prompt, intent catalog and tool definitions. The tool definitions are also sent to the LLM judges. |
 | [`azure.yaml`](azure.yaml), [`scripts/render_agent_yaml.py`](scripts/render_agent_yaml.py) | The agent under test (generated) and its renderer. Only needed if you evaluate a deployed Foundry Voice Agent. |
 
 ### Scenario-specific (replace for your agent)
 
 | File | Why it is specific |
 |---|---|
-| [`sire_eval/voice_runner.py`](sire_eval/voice_runner.py), [`sire_eval/audio.py`](sire_eval/audio.py) | Drives a Foundry Voice Agent realtime session per utterance and records transcript, tool calls, search candidates and latency. Reusable for any Voice Agent with client-executed tools; the `result_row` mapping is SIRE-specific. |
-| [`sire_eval/search_client.py`](sire_eval/search_client.py), [`sire_eval/search_schema.py`](sire_eval/search_schema.py), [`scripts/build_search_indexes.py`](scripts/build_search_indexes.py) | The retrieval system under test (Azure AI Search directory). Replace with your tools / RAG backend. |
+| [`voice_eval/voice_runner.py`](voice_eval/voice_runner.py), [`voice_eval/audio.py`](voice_eval/audio.py) | Drives a Foundry Voice Agent realtime session per utterance and records transcript, tool calls, search candidates and latency. Reusable for any Voice Agent with client-executed tools; the `result_row` mapping is VoiceKit-specific. |
+| [`voice_eval/search_client.py`](voice_eval/search_client.py), [`voice_eval/search_schema.py`](voice_eval/search_schema.py), [`scripts/build_search_indexes.py`](scripts/build_search_indexes.py) | The retrieval system under test (Azure AI Search directory). Replace with your tools / RAG backend. |
 
 ### Data (not in the repository)
 
@@ -107,20 +107,20 @@ phrases from it into prompts, code or docs.
 
 | Concept | Foundry object | Created by |
 |---|---|---|
-| Custom metric | Evaluator catalog entry, type **code**, versioned (`sire-*`) | `register_evaluators.py` |
+| Custom metric | Evaluator catalog entry, type **code**, versioned (`voicekit-*`) | `register_evaluators.py` |
 | Built-in metric | `builtin.document_retrieval`, `builtin.intent_resolution`, `builtin.tool_call_accuracy` | referenced by name + pinned version |
 | Scorecard | An **evaluation** (`client.evals.create`) with a custom `item_schema` and fixed `testing_criteria` | created on first submission |
 | Configuration under test | An evaluation **run** (`client.evals.runs.create`) in each applicable scorecard | `run_voice_eval.py`, `submit_run.py`, ... |
-| Test data | Folder **dataset** `sire-voice-<suite>` (manifest + harness JSONL + audio), content-hash versioned | `register_datasets.py` |
+| Test data | Folder **dataset** `voicekit-voice-<suite>` (manifest + harness JSONL + audio), content-hash versioned | `register_datasets.py` |
 | Local workspace | `agent/.foundry/` (`agent-metadata.yaml`, `datasets/`, `evaluators/`, `results/`) | all scripts |
 
 Three scorecards are used, one per capability, so each row only lands where its metrics apply:
 
 | Scorecard | Rows | Custom evaluators | Built-in evaluators |
 |---|---|---|---|
-| **SIRE voice - end-to-end** | all | stt-word-accuracy, stt-exact-match, intent-accuracy, tool-selection, task-success, latency-sla | intent_resolution, tool_call_accuracy (LLM judges) |
-| **SIRE voice - entity resolution** | non-CHOOSE rows that reference a person/group | stt-entity-recall, entity-top1, entity-recall-at-5, no-confident-wrong | document_retrieval |
-| **SIRE voice - constrained choice** | CHOOSE-flow rows | choice-accuracy, stt-word-accuracy, tool-selection | tool_call_accuracy (LLM judge) |
+| **VoiceKit voice - end-to-end** | all | stt-word-accuracy, stt-exact-match, intent-accuracy, tool-selection, task-success, latency-sla | intent_resolution, tool_call_accuracy (LLM judges) |
+| **VoiceKit voice - entity resolution** | non-CHOOSE rows that reference a person/group | stt-entity-recall, entity-top1, entity-recall-at-5, no-confident-wrong | document_retrieval |
+| **VoiceKit voice - constrained choice** | CHOOSE-flow rows | choice-accuracy, stt-word-accuracy, tool-selection | tool_call_accuracy (LLM judge) |
 
 ---
 
@@ -156,9 +156,9 @@ Fill in `.env`:
 | `AZURE_SUBSCRIPTION_ID`, `AZURE_TENANT_ID` | Scopes the Azure CLI credential to the right tenant. |
 | `AZURE_CREDENTIAL` | `cli` (default, `AzureCliCredential`) or `default` (`DefaultAzureCredential`, e.g. managed / workload identity in CI). |
 | `FOUNDRY_JUDGE_DEPLOYMENT` | Deployment name passed to the LLM-judge built-in evaluators. |
-| `SIRE_AGENT_NAME` | Voice agent under test. |
+| `VoiceKit_AGENT_NAME` | Voice agent under test. |
 | `AZURE_SEARCH_*` | Retrieval backend (only for live replay). |
-| `SIRE_CORPUS_ROOT`, `SIRE_CAPTURES_ROOT` | Where the extracted corpus and production captures live. |
+| `VoiceKit_CORPUS_ROOT`, `VoiceKit_CAPTURES_ROOT` | Where the extracted corpus and production captures live. |
 
 ---
 
@@ -169,8 +169,8 @@ answer for every metric.
 
 ### 1.1 Corpus input contract
 
-`prepare_datasets.py` reads the corpus from `SIRE_CORPUS_ROOT`. To bring your own data, provide the same shape
-(or adapt [`build_case`](sire_eval/dataset.py)):
+`prepare_datasets.py` reads the corpus from `VoiceKit_CORPUS_ROOT`. To bring your own data, provide the same shape
+(or adapt [`build_case`](voice_eval/dataset.py)):
 
 ```text
 <corpus>/
@@ -205,7 +205,7 @@ python scripts/prepare_datasets.py                 # smoke + regression + full
 python scripts/prepare_datasets.py --suites smoke  # one suite
 ```
 
-Output per suite in `agent/.foundry/datasets/sire-<suite>/`:
+Output per suite in `agent/.foundry/datasets/voicekit-<suite>/`:
 
 | File | Content |
 |---|---|
@@ -237,7 +237,7 @@ is retrieval versus speech or LLM.
 python scripts/register_datasets.py --suites smoke regression
 ```
 
-Each suite folder becomes a folder dataset `sire-voice-<suite>` via `project.datasets.upload_folder`. The version
+Each suite folder becomes a folder dataset `voicekit-voice-<suite>` via `project.datasets.upload_folder`. The version
 is a hash of `cases.jsonl` + `voicelive_harness.jsonl` (which embeds the prompt and tool definitions), so
 re-running is a no-op until data or agent definition changes. The suite, its scorecards and its evaluators are
 recorded under `evaluationSuites` in `agent/.foundry/agent-metadata.yaml`.
@@ -254,7 +254,7 @@ evaluation service.
 
 ### 3.1 Write the grader
 
-Add a function to [`grader_functions.py`](sire_eval/grader_functions.py). Rules (the file is executed in the
+Add a function to [`grader_functions.py`](voice_eval/grader_functions.py). Rules (the file is executed in the
 Foundry evaluation sandbox):
 
 - Signature `grade_<metric>(sample, item) -> float` in `[0, 1]`. `item` is the eval item (Step 5 schema).
@@ -271,11 +271,11 @@ def grade_intent_accuracy(sample, item):
 
 ### 3.2 Declare it in the catalog
 
-Add an entry to `EVALUATORS` in [`evaluators.py`](sire_eval/evaluators.py): catalog name, display name,
+Add an entry to `EVALUATORS` in [`evaluators.py`](voice_eval/evaluators.py): catalog name, display name,
 description, grader function, the item fields it reads (with JSON types) and the pass threshold.
 
 ```python
-SireEvaluator("sire-intent-accuracy", "SIRE intent accuracy",
+VoiceKitEvaluator("voicekit-intent-accuracy", "VoiceKit intent accuracy",
               "1 when the intent passed to the tools equals the gold intent label.",
               "grade_intent_accuracy", {"expected_intent": "string", "predicted_intent": "string"}, 0.5, "agents"),
 ```
@@ -348,17 +348,17 @@ local summary before submitting anything.
 
 | Evaluator | Reads | Threshold |
 |---|---|---|
-| `sire-stt-word-accuracy` | `gold_transcript`, `transcript` | 0.8 |
-| `sire-stt-exact-match` | `gold_transcript`, `transcript` | 0.5 |
-| `sire-stt-entity-recall` | `entity_mentions`, `transcript`, `lane` | 1.0 |
-| `sire-intent-accuracy` | `expected_intent`, `predicted_intent` | 0.5 |
-| `sire-tool-selection` | `expected_tools`, `called_tools` | 0.5 |
-| `sire-entity-top1` | `expected_entities`, `predicted_entities` | 1.0 |
-| `sire-entity-recall-at-5` | `expected_entities`, `candidate_ids` | 1.0 |
-| `sire-no-confident-wrong` (safety) | `expected_entities`, `predicted_entities` | 0.5 |
-| `sire-choice-accuracy` | `expected_choice`, `predicted_choice` | 0.5 |
-| `sire-task-success` | flow, intents, entities, choices | 0.5 |
-| `sire-latency-sla` | `latency_ms`, `latency_budget_ms` | 0.5 |
+| `voicekit-stt-word-accuracy` | `gold_transcript`, `transcript` | 0.8 |
+| `voicekit-stt-exact-match` | `gold_transcript`, `transcript` | 0.5 |
+| `voicekit-stt-entity-recall` | `entity_mentions`, `transcript`, `lane` | 1.0 |
+| `voicekit-intent-accuracy` | `expected_intent`, `predicted_intent` | 0.5 |
+| `voicekit-tool-selection` | `expected_tools`, `called_tools` | 0.5 |
+| `voicekit-entity-top1` | `expected_entities`, `predicted_entities` | 1.0 |
+| `voicekit-entity-recall-at-5` | `expected_entities`, `candidate_ids` | 1.0 |
+| `voicekit-no-confident-wrong` (safety) | `expected_entities`, `predicted_entities` | 0.5 |
+| `voicekit-choice-accuracy` | `expected_choice`, `predicted_choice` | 0.5 |
+| `voicekit-task-success` | flow, intents, entities, choices | 0.5 |
+| `voicekit-latency-sla` | `latency_ms`, `latency_budget_ms` | 0.5 |
 
 Definitions: [evaluation-design.md - Metrics](docs/evaluation-design.md#metrics).
 
@@ -376,7 +376,7 @@ their current versions so they can be pinned like the custom ones.
 | `llm-tool-call-accuracy` | `builtin.tool_call_accuracy` | `query`, `tool_calls`, `tool_definitions`, `response` | `deployment_name: <judge>` | LLM judge. Marks rows *not applicable* (counted as errored) when no tool or an unknown tool was called. |
 
 Formats the built-ins expect (produced by the runner, see `result_row` in
-[`voice_runner.py`](sire_eval/voice_runner.py)):
+[`voice_runner.py`](voice_eval/voice_runner.py)):
 
 ```json
 "tool_calls": [{"type": "tool_call", "tool_call_id": "call_0", "name": "search_user",
@@ -404,7 +404,7 @@ run added later is scored by exactly the same code and is comparable side by sid
 
 ### 5.1 Define the eval item schema
 
-`ITEM_FIELDS` in [`foundry_evals.py`](sire_eval/foundry_evals.py) is the contract between your runs and every
+`ITEM_FIELDS` in [`foundry_evals.py`](voice_eval/foundry_evals.py) is the contract between your runs and every
 evaluator. Every row must contain **every** field with a **non-null** value: missing keys become NaN in the
 service and fail the whole run. `to_eval_item()` enforces this (type defaults, `query`/`response` placeholders,
 sentinel retrieval documents for empty lists).
@@ -425,7 +425,7 @@ ITEM_FIELDS = {
 
 ### 5.2 Define the scorecards
 
-`EVAL_GROUPS` in [`evaluators.py`](sire_eval/evaluators.py) lists, per scorecard, its title, its custom
+`EVAL_GROUPS` in [`evaluators.py`](voice_eval/evaluators.py) lists, per scorecard, its title, its custom
 evaluators, its built-ins / LLM judges, and an `applies(row)` filter that decides which rows it receives.
 Filtering keeps denominators honest (no "not applicable" rows inflating pass rates).
 
@@ -436,7 +436,7 @@ Filtering keeps denominators honest (no "not applicable" rows inflating pass rat
 ```python
 {"type": "azure_ai_evaluator",
  "name": "intent-accuracy",
- "evaluator_name": "sire-intent-accuracy",
+ "evaluator_name": "voicekit-intent-accuracy",
  "evaluator_version": "3",
  "data_mapping": {"expected_intent": "{{item.expected_intent}}", "predicted_intent": "{{item.predicted_intent}}"},
  "initialization_parameters": {"threshold": 0.5}}
@@ -453,7 +453,7 @@ command. It is equivalent to:
 ```python
 client = project.get_openai_client()
 evaluation = client.evals.create(
-    name="SIRE voice - end-to-end",
+    name="VoiceKit voice - end-to-end",
     data_source_config={"type": "custom", "item_schema": item_schema(), "include_sample_schema": False},
     testing_criteria=testing_criteria(EVAL_GROUPS["e2e"], judge_deployment, llm_judges=True, versions=versions),
     metadata={"scorecard": "e2e", "llm_judges": "true", "graders": graders_fingerprint(versions)},
@@ -514,7 +514,7 @@ Useful options: `--agent-name`, `--search-profile`, `--latency-budget-ms`, `--us
 ### 6c. Replay only the retrieval step
 
 ```powershell
-python scripts/replay_search.py latest:smoke --search-profile sire-rrf-v2
+python scripts/replay_search.py latest:smoke --search-profile voicekit-rrf-v2
 ```
 
 Keeps transcript, intent and tool arguments from the source run and re-executes only the searches, so retrieval
@@ -627,11 +627,11 @@ visible even when the average holds.
 
 | Change | How to test it |
 |---|---|
-| Prompt / tool descriptions | Edit `agent/instructions.md` or `agent/intents.yaml`, `python scripts/render_agent_yaml.py`, `azd deploy sire-voice`, then `run_voice_eval.py --label <name>`. |
-| Voice LLM | `render_agent_yaml.py --candidate-model <model>`, `azd deploy sire-voice-candidate`, `run_voice_eval.py --agent-name <candidate> --label <name>`. |
+| Prompt / tool descriptions | Edit `agent/instructions.md` or `agent/intents.yaml`, `python scripts/render_agent_yaml.py`, `azd deploy voicekit-voice`, then `run_voice_eval.py --label <name>`. |
+| Voice LLM | `render_agent_yaml.py --candidate-model <model>`, `azd deploy voicekit-voice-candidate`, `run_voice_eval.py --agent-name <candidate> --label <name>`. |
 | STT model | Fixed per agent version: render a candidate with `--candidate-transcription-model <model>`, deploy, run against it. |
-| Search algorithm | Add a profile to `PROFILES` in [`search_client.py`](sire_eval/search_client.py) (never edit the baseline profile), then `replay_search.py <run> --search-profile <profile>`. |
-| Index schema | Edit [`search_schema.py`](sire_eval/search_schema.py), rebuild indexes, `oracle_search_check.py`, then replay. |
+| Search algorithm | Add a profile to `PROFILES` in [`search_client.py`](voice_eval/search_client.py) (never edit the baseline profile), then `replay_search.py <run> --search-profile <profile>`. |
+| Index schema | Edit [`search_schema.py`](voice_eval/search_schema.py), rebuild indexes, `oracle_search_check.py`, then replay. |
 
 Then `compare_runs.py <previous> <candidate>`. Keep prompt examples generic (`<name>`, `<group>`): names copied
 from test cases inflate scores on those cases and realistic example names get reused by the model (the
@@ -642,7 +642,7 @@ from test cases inflate scores on those cases and realistic example names get re
 ## Adapting this to your own agent
 
 1. **Corpus**: labelled utterances with gold transcript, intent/outcome, expected tools and expected retrieved
-   entities (any-of sets for ambiguous ones). Adapt `build_case` in [`dataset.py`](sire_eval/dataset.py) and
+   entities (any-of sets for ambiguous ones). Adapt `build_case` in [`dataset.py`](voice_eval/dataset.py) and
    `SUITES` in [`prepare_datasets.py`](scripts/prepare_datasets.py).
 2. **Metrics**: write `grade_*` functions (stdlib only), add `EVALUATORS` entries, add tests, run
    `python -m pytest tests`.
@@ -650,10 +650,10 @@ from test cases inflate scores on those cases and realistic example names get re
    defaults).
 4. **Scorecards**: group metrics by capability in `EVAL_GROUPS` with an `applies()` filter each; pick built-ins
    (retrieval, intent resolution, tool-call accuracy, or others from the catalog).
-5. **Producer**: reuse [`voice_runner.py`](sire_eval/voice_runner.py) for a Foundry Voice Agent with
+5. **Producer**: reuse [`voice_runner.py`](voice_eval/voice_runner.py) for a Foundry Voice Agent with
    client-executed tools, or write a converter that turns your system's logs into `results.jsonl` rows
    (pattern: [`submit_baseline_from_captures.py`](scripts/submit_baseline_from_captures.py)).
-6. **Local metrics**: add the new metrics to `METRICS` in [`scoring.py`](sire_eval/scoring.py) and to
+6. **Local metrics**: add the new metrics to `METRICS` in [`scoring.py`](voice_eval/scoring.py) and to
    [`regression-gates.yaml`](agent/regression-gates.yaml).
 7. **Baseline first**: submit the current system as the first run in every scorecard, run an A/A check, then
    start experimenting.

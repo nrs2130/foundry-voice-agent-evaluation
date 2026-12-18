@@ -1,4 +1,4 @@
-"""Replay recorded audio through the SIRE Foundry Voice Agent and capture everything the evaluators need.
+"""Replay recorded audio through the VoiceKit Foundry Voice Agent and capture everything the evaluators need.
 
 Each case gets its own realtime session (one spoken request, like a badge interaction):
 
@@ -24,7 +24,7 @@ from typing import Any
 
 from .agent_spec import SEARCH_TOOLS, intent_from_tool_call, structured_inputs, tool_definitions_for_evaluators
 from .audio import duration_seconds, load_pcm16
-from .search_client import SireSearchClient, tool_payload
+from .search_client import VoiceKitSearchClient, tool_payload
 
 CHUNK_BYTES = 9600  # 200 ms of 24 kHz mono PCM16
 GOLD_KEYS = (
@@ -62,7 +62,7 @@ def _event_dict(event: Any) -> dict[str, Any]:
 class CaseSession:
     """State machine for one case's realtime session."""
 
-    def __init__(self, case: dict[str, Any], cfg: RunConfig, search: SireSearchClient) -> None:
+    def __init__(self, case: dict[str, Any], cfg: RunConfig, search: VoiceKitSearchClient) -> None:
         self.case = case
         self.cfg = cfg
         self.search = search
@@ -353,7 +353,7 @@ async def preflight(project, cfg: RunConfig, case: dict[str, Any]) -> dict[str, 
             "output_modalities": ack.get("output_modalities"), "problems": problems}
 
 
-async def run_cases(project, cases: list[dict[str, Any]], cfg: RunConfig, search: SireSearchClient,
+async def run_cases(project, cases: list[dict[str, Any]], cfg: RunConfig, search: VoiceKitSearchClient,
                     on_result=None) -> list[dict[str, Any]]:
     sem = asyncio.Semaphore(cfg.concurrency)
     results: list[dict[str, Any]] = [None] * len(cases)  # type: ignore[list-item]

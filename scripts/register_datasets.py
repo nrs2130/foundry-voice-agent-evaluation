@@ -3,7 +3,7 @@
     python scripts/register_datasets.py --suites smoke regression
 
 Each suite folder (voicelive_harness.jsonl + cases.jsonl + audio/*.wav + summary.json) becomes a
-folder dataset "sire-voice-<suite>" whose version is a hash of the gold manifest and the harness file
+folder dataset "voicekit-voice-<suite>" whose version is a hash of the gold manifest and the harness file
 (which embeds the agent prompt and tool definitions), so re-running is a no-op until the data or the
 agent definition changes. The full suite references the extracted corpus in place and is not uploaded.
 """
@@ -17,9 +17,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sire_eval.evaluators import EVAL_GROUPS, EVALUATORS  # noqa: E402
-from sire_eval.foundry_evals import load_metadata, save_metadata  # noqa: E402
-from sire_eval.settings import DATASETS_DIR, REPO_ROOT, project_client  # noqa: E402
+from voice_eval.evaluators import EVAL_GROUPS, EVALUATORS  # noqa: E402
+from voice_eval.foundry_evals import load_metadata, save_metadata  # noqa: E402
+from voice_eval.settings import DATASETS_DIR, REPO_ROOT, project_client  # noqa: E402
 
 TIERS = {"smoke": "smoke", "regression": "regression", "full": "coverage"}
 
@@ -32,14 +32,14 @@ def main() -> None:
     project = project_client()
     meta = load_metadata()
     env = meta.setdefault("environments", {}).setdefault(meta.get("defaultEnvironment", "dev"), {})
-    env.setdefault("azd", {"environmentName": "sire-voice-agent-dev", "service": "sire-voice"})
+    env.setdefault("azd", {"environmentName": "voicekit-voice-agent-dev", "service": "voicekit-voice"})
     suites = {s["id"]: s for s in env.get("evaluationSuites") or []}
     for suite in args.suites:
-        folder = DATASETS_DIR / f"sire-{suite}"
+        folder = DATASETS_DIR / f"voicekit-{suite}"
         manifest = folder / "cases.jsonl"
         if not manifest.exists():
             raise SystemExit(f"{manifest} not found; run scripts/prepare_datasets.py first.")
-        name = f"sire-voice-{suite}"
+        name = f"voicekit-voice-{suite}"
         digest = hashlib.sha1(manifest.read_bytes())
         harness = folder / "voicelive_harness.jsonl"
         if harness.exists():
@@ -52,8 +52,8 @@ def main() -> None:
             print(f"Uploading {folder} as {name}:{version} ...")
             dataset = project.datasets.upload_folder(name=name, version=version, folder=str(folder))
             print(f"  registered {dataset.id}")
-        suites[f"sire-{suite}"] = {
-            "id": f"sire-{suite}",
+        suites[f"voicekit-{suite}"] = {
+            "id": f"voicekit-{suite}",
             "tags": {"tier": TIERS[suite], "purpose": "regression", "stage": "curated"},
             "dataset": name,
             "datasetVersion": version,

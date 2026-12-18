@@ -1,7 +1,7 @@
-"""Grader functions for the SIRE evaluators.
+"""Grader functions for the VoiceKit evaluators.
 
 Each ``grade_*`` function takes ``(sample, item)`` like a Foundry code-based evaluator and
-returns a float. ``sire_eval/evaluators.py`` ships these functions (plus ``textnorm.py``) as
+returns a float. ``voice_eval/evaluators.py`` ships these functions (plus ``textnorm.py``) as
 the evaluator ``code_text``; local reports import them directly, so cloud and local scores
 always come from the same code.
 

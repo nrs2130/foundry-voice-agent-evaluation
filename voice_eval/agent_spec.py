@@ -1,4 +1,4 @@
-"""SIRE voice agent specification: intents, tools, instructions and dialog flows.
+"""VoiceKit voice agent specification: intents, tools, instructions and dialog flows.
 
 ``scripts/render_agent_yaml.py`` renders this specification into ``azure.yaml`` (deployed
 with ``azd deploy``); the evaluation runner and dataset builder import the same definitions
@@ -14,7 +14,7 @@ import yaml
 
 from .settings import AGENT_DIR
 
-AGENT_NAME_DEFAULT = "sire-voice-agent"
+AGENT_NAME_DEFAULT = "voicekit-voice-agent"
 
 # Gold intents used when the constrained-choice tool is called with each kind.
 CHOICE_KIND_TO_INTENT = {"choice": "choose", "none": "nointent", "exit": "goodbye"}

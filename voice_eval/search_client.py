@@ -1,6 +1,6 @@
 """Multi-strategy Azure AI Search client with weighted Reciprocal Rank Fusion (RRF).
 
-Port of the SIRE_demo search pipeline (exact, fuzzy, field-targeted, Double Metaphone /
+Port of the VoiceKit_demo search pipeline (exact, fuzzy, field-targeted, Double Metaphone /
 Soundex / Beider-Morse phonetic and number-normalized strategies fused with weighted RRF,
 K=10, plus the "confident" auto-confirm rule), extended for the tenant directory:
 facility scoping, department qualifiers, doctor titles, spelled-out (compact) names,
@@ -58,21 +58,21 @@ _PHONETIC = frozenset({"user-phonetic-dm", "user-phonetic-soundex", "user-phonet
 _CONTEXT = frozenset({"user-caller-department", "user-caller-department-phonetic"})
 
 PROFILES: dict[str, SearchProfile] = {
-    # SIRE_demo defaults (K=10, weights, 70/25 confidence rule) plus tenant-specific strategies.
-    "sire-rrf-v1": SearchProfile(name="sire-rrf-v1", weights=dict(_BASE_WEIGHTS)),
+    # VoiceKit_demo defaults (K=10, weights, 70/25 confidence rule) plus tenant-specific strategies.
+    "voicekit-rrf-v1": SearchProfile(name="voicekit-rrf-v1", weights=dict(_BASE_WEIGHTS)),
     # Textbook RRF constant: flatter rank sensitivity, typically weaker confidence separation.
-    "sire-rrf-k60": SearchProfile(name="sire-rrf-k60", rrf_k=60, weights=dict(_BASE_WEIGHTS)),
+    "voicekit-rrf-k60": SearchProfile(name="voicekit-rrf-k60", rrf_k=60, weights=dict(_BASE_WEIGHTS)),
     # Cheaper variant without phonetic strategies (fewer queries per lookup).
-    "sire-lexical-only": SearchProfile(name="sire-lexical-only", weights=dict(_BASE_WEIGHTS), disabled=_PHONETIC),
-    # Ignores who is speaking (no caller-department context), like the original SIRE_demo.
-    "sire-no-caller-context": SearchProfile(name="sire-no-caller-context", weights=dict(_BASE_WEIGHTS), disabled=_CONTEXT),
+    "voicekit-lexical-only": SearchProfile(name="voicekit-lexical-only", weights=dict(_BASE_WEIGHTS), disabled=_PHONETIC),
+    # Ignores who is speaking (no caller-department context), like the original VoiceKit_demo.
+    "voicekit-no-caller-context": SearchProfile(name="voicekit-no-caller-context", weights=dict(_BASE_WEIGHTS), disabled=_CONTEXT),
     # Candidate v2: member-role names outrank groups that merely share the spoken name; a department
     # match on a same-sounding name ("Brynlee" in Pediatric PT) and an exact compact full-name match
     # ("otto line" == "Ottoline") count as stronger evidence.
-    "sire-rrf-v2": SearchProfile(name="sire-rrf-v2", weights={**_BASE_WEIGHTS, "group-member-exact": 3.0,
+    "voicekit-rrf-v2": SearchProfile(name="voicekit-rrf-v2", weights={**_BASE_WEIGHTS, "group-member-exact": 3.0,
                                                              "user-department-phonetic": 2.5, "user-compact": 3.0}),
 }
-DEFAULT_PROFILE = "sire-rrf-v1"
+DEFAULT_PROFILE = "voicekit-rrf-v1"
 
 _TOKEN = re.compile(r"[a-z0-9]+")
 _LUCENE_WORDS = {"and", "or", "not", "to"}
@@ -133,7 +133,7 @@ class _TokenCache:
             return self._token
 
 
-class SireSearchClient:
+class VoiceKitSearchClient:
     """Async multi-strategy search over the user and group indexes."""
 
     def __init__(self, settings: Settings | None = None, profile: str | SearchProfile = DEFAULT_PROFILE,
@@ -149,14 +149,14 @@ class SireSearchClient:
     async def close(self) -> None:
         await self._http.aclose()
 
-    async def __aenter__(self) -> "SireSearchClient":
+    async def __aenter__(self) -> "VoiceKitSearchClient":
         return self
 
     async def __aexit__(self, *exc) -> None:
         await self.close()
 
-    def with_profile(self, profile: str | SearchProfile) -> "SireSearchClient":
-        clone = object.__new__(SireSearchClient)
+    def with_profile(self, profile: str | SearchProfile) -> "VoiceKitSearchClient":
+        clone = object.__new__(VoiceKitSearchClient)
         clone.__dict__.update(self.__dict__)
         clone.profile = PROFILES[profile] if isinstance(profile, str) else profile
         return clone

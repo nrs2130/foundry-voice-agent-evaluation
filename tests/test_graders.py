@@ -8,9 +8,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sire_eval import grader_functions as g  # noqa: E402
-from sire_eval.evaluators import EVALUATORS, code_text  # noqa: E402
-from sire_eval.textnorm import entity_word_recall, normalize_text, transcript_exact_match, word_error_rate  # noqa: E402
+from voice_eval import grader_functions as g  # noqa: E402
+from voice_eval.evaluators import EVALUATORS, code_text  # noqa: E402
+from voice_eval.textnorm import entity_word_recall, normalize_text, transcript_exact_match, word_error_rate  # noqa: E402
 
 
 @pytest.mark.parametrize("gold, heard", [
@@ -76,8 +76,8 @@ def test_evaluator_code_is_self_contained(evaluator):
 
 
 def test_code_grader_error_rate_ignores_llm_judges():
-    from sire_eval.evaluators import EVAL_GROUPS
-    from sire_eval.foundry_evals import code_grader_error_rate
+    from voice_eval.evaluators import EVAL_GROUPS
+    from voice_eval.foundry_evals import code_grader_error_rate
 
     summary = {"per_criterion": [
         {"criterion": "choice-accuracy", "passed": 108, "failed": 7, "errored": 49},
@@ -91,7 +91,7 @@ def test_code_grader_error_rate_ignores_llm_judges():
 
 
 def test_logic_signature_ignores_docs_only_edits():
-    from sire_eval.evaluators import logic_signature
+    from voice_eval.evaluators import logic_signature
 
     base = 'def f(x):\n    """Doc A."""\n    return x + 1  # note\n'
     assert logic_signature(base) == logic_signature('def f(x):\n    """Doc B, reworded."""\n    return x + 1\n')
@@ -99,7 +99,7 @@ def test_logic_signature_ignores_docs_only_edits():
 
 
 def test_regression_p_value_sign_test():
-    from sire_eval.scoring import regression_p_value
+    from voice_eval.scoring import regression_p_value
 
     assert regression_p_value(0, 0) == 1.0
     assert regression_p_value(6, 1) == pytest.approx(8 / 128)
@@ -108,7 +108,7 @@ def test_regression_p_value_sign_test():
 
 
 def test_paired_flips_counts_only_shared_applicable_cases():
-    from sire_eval.scoring import paired_flips
+    from voice_eval.scoring import paired_flips
 
     base = [{"task_success": 1.0}, {"task_success": 0.0}, {"task_success": 1.0}, {}]
     cand = [{"task_success": 0.0}, {"task_success": 1.0}, {"task_success": 1.0}, {"task_success": 0.0}]
@@ -155,7 +155,7 @@ def _fake_client(retry_errored):
 
 @pytest.mark.parametrize("retry_errored, kept, deleted", [(0, "retry-1", "orig"), (5, "orig", "retry-1")])
 def test_wait_with_retries_keeps_the_cleaner_run(retry_errored, kept, deleted):
-    from sire_eval.foundry_evals import wait_with_retries
+    from voice_eval.foundry_evals import wait_with_retries
 
     client, runs = _fake_client(retry_errored)
     rows = [{**_row(flow="CHOOSE"), "case_key": "c1", "gold_transcript": "one", "transcript": "one"}]
@@ -168,7 +168,7 @@ def test_wait_with_retries_keeps_the_cleaner_run(retry_errored, kept, deleted):
 def test_collect_resumes_submission_and_deletes_replaced_runs_once_complete(tmp_path, monkeypatch):
     import json
 
-    import sire_eval.runs as runs_module
+    import voice_eval.runs as runs_module
 
     client, runs = _fake_client(0)
     runs.runs["new"] = runs._run("new", 0)

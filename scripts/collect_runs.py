@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sire_eval.runs import collect_run_dir, print_foundry_summary, resolve_run_dir  # noqa: E402
+from voice_eval.runs import collect_run_dir, print_foundry_summary, resolve_run_dir  # noqa: E402
 
 
 def main() -> None:

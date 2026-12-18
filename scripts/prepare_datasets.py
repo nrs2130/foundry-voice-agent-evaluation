@@ -1,9 +1,9 @@
-"""Prepare SIRE evaluation datasets from the tenant regression corpus.
+"""Prepare VoiceKit evaluation datasets from the tenant regression corpus.
 
     python scripts/prepare_datasets.py                     # smoke + regression (+ full manifest)
     python scripts/prepare_datasets.py --suites smoke
 
-For every suite this writes to agent/.foundry/datasets/sire-<suite>/:
+For every suite this writes to agent/.foundry/datasets/voicekit-<suite>/:
     cases.jsonl              gold manifest consumed by scripts/run_voice_eval.py
     voicelive_harness.jsonl  the same cases in the Voice Live evaluation-harness format
                              (WavPath, Question, Answer, system_prompt, tool_definitions, conversationID)
@@ -27,9 +27,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sire_eval.dataset import CLEAN_LABELS, build_case, harness_row, read_jsonl, stable_order, write_jsonl  # noqa: E402
-from sire_eval.search_schema import load_memberships, read_jsonl_gz  # noqa: E402
-from sire_eval.settings import DATASETS_DIR, load_settings, long_path  # noqa: E402
+from voice_eval.dataset import CLEAN_LABELS, build_case, harness_row, read_jsonl, stable_order, write_jsonl  # noqa: E402
+from voice_eval.search_schema import load_memberships, read_jsonl_gz  # noqa: E402
+from voice_eval.settings import DATASETS_DIR, load_settings, long_path  # noqa: E402
 
 # Departments larger than this ("Everyone", "All Staff") carry no disambiguating signal.
 MAX_CONTEXT_GROUP_SIZE = 300
@@ -150,7 +150,7 @@ def main() -> None:
     print(f"  {len(cases):,} cases ({sum(1 for c in cases if c['audio_src']):,} with audio)")
 
     for suite in args.suites:
-        out_dir = DATASETS_DIR / f"sire-{suite}"
+        out_dir = DATASETS_DIR / f"voicekit-{suite}"
         chosen = sorted(select(cases, SUITES[suite]), key=lambda c: (c["usage"], c["lane"], c["case_key"]))
         copy_audio = suite != "full"
         if copy_audio and (out_dir / "audio").exists():
@@ -170,7 +170,7 @@ def main() -> None:
         write_jsonl(out_dir / "voicelive_harness.jsonl", harness)
         summary = summarize(manifest)
         (out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-        print(f"sire-{suite}: {summary['cases']:,} cases, {summary['intents']} intents, "
+        print(f"voicekit-{suite}: {summary['cases']:,} cases, {summary['intents']} intents, "
               f"{summary['entity_slots']:,} entity slots -> {out_dir}")
 
 

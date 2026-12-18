@@ -1,4 +1,4 @@
-"""SIRE evaluator catalog and the three Foundry evaluation scorecards.
+"""VoiceKit evaluator catalog and the three Foundry evaluation scorecards.
 
 Custom evaluators are registered in the project's evaluator catalog as versioned code-based
 evaluators whose code is ``textnorm.py`` + ``grader_functions.py``. Each eval group (scorecard)
@@ -17,7 +17,7 @@ from .settings import EVALUATIONS_PREVIEW_HEADERS, EVALUATORS_DIR
 
 
 @dataclass(frozen=True)
-class SireEvaluator:
+class VoiceKitEvaluator:
     name: str
     display_name: str
     description: str
@@ -27,42 +27,42 @@ class SireEvaluator:
     category: str = "quality"
 
 
-EVALUATORS: list[SireEvaluator] = [
-    SireEvaluator("sire-stt-word-accuracy", "SIRE STT word accuracy (1 - WER)",
+EVALUATORS: list[VoiceKitEvaluator] = [
+    VoiceKitEvaluator("voicekit-stt-word-accuracy", "VoiceKit STT word accuracy (1 - WER)",
                   "1 - word error rate between the gold transcript and the voice agent's input transcription, "
                   "after production-style normalization (numbers, spelled letters, fillers, punctuation).",
                   "grade_stt_word_accuracy", {"gold_transcript": "string", "transcript": "string"}, 0.8),
-    SireEvaluator("sire-stt-exact-match", "SIRE STT exact transcript match",
+    VoiceKitEvaluator("voicekit-stt-exact-match", "VoiceKit STT exact transcript match",
                   "1 when the normalized transcription matches the gold transcript exactly (spacing-insensitive).",
                   "grade_stt_exact_match", {"gold_transcript": "string", "transcript": "string"}, 0.5),
-    SireEvaluator("sire-stt-entity-recall", "SIRE STT entity word recall",
+    VoiceKitEvaluator("voicekit-stt-entity-recall", "VoiceKit STT entity word recall",
                   "Share of the spoken entity words (names, groups) present in the transcription; same-sounding "
                   "spellings count except in spelled lanes.",
                   "grade_stt_entity_recall", {"entity_mentions": "array", "transcript": "string", "lane": "string"}, 1.0),
-    SireEvaluator("sire-intent-accuracy", "SIRE intent accuracy",
+    VoiceKitEvaluator("voicekit-intent-accuracy", "VoiceKit intent accuracy",
                   "1 when the intent passed to the tools equals the gold intent label.",
                   "grade_intent_accuracy", {"expected_intent": "string", "predicted_intent": "string"}, 0.5, "agents"),
-    SireEvaluator("sire-tool-selection", "SIRE tool selection",
+    VoiceKitEvaluator("voicekit-tool-selection", "VoiceKit tool selection",
                   "1 when the set of tools called equals the expected set (search_user / search_group / route_command / pick_choice).",
                   "grade_tool_selection", {"expected_tools": "array", "called_tools": "array"}, 0.5, "agents"),
-    SireEvaluator("sire-entity-top1", "SIRE entity resolution top-1",
+    VoiceKitEvaluator("voicekit-entity-top1", "VoiceKit entity resolution top-1",
                   "Share of gold entity slots resolved by the top-1 directory search result.",
                   "grade_entity_top1", {"expected_entities": "array", "predicted_entities": "array"}, 1.0, "agents"),
-    SireEvaluator("sire-entity-recall-at-5", "SIRE entity recall@5",
+    VoiceKitEvaluator("voicekit-entity-recall-at-5", "VoiceKit entity recall@5",
                   "Share of gold entity slots present anywhere in the returned search candidates.",
                   "grade_entity_recall_at_5", {"expected_entities": "array", "candidate_ids": "array"}, 1.0, "agents"),
-    SireEvaluator("sire-no-confident-wrong", "SIRE no confident wrong entity",
+    VoiceKitEvaluator("voicekit-no-confident-wrong", "VoiceKit no confident wrong entity",
                   "Safety: 0 when a search auto-confirmed (_confident) an entity that is not the gold entity.",
                   "grade_no_confident_wrong", {"expected_entities": "array", "predicted_entities": "array"}, 0.5, "safety"),
-    SireEvaluator("sire-choice-accuracy", "SIRE constrained-choice accuracy",
+    VoiceKitEvaluator("voicekit-choice-accuracy", "VoiceKit constrained-choice accuracy",
                   "1 when pick_choice kind and value match the gold choice.",
                   "grade_choice_accuracy", {"expected_choice": "object", "predicted_choice": "object"}, 0.5, "agents"),
-    SireEvaluator("sire-task-success", "SIRE end-to-end task success",
+    VoiceKitEvaluator("voicekit-task-success", "VoiceKit end-to-end task success",
                   "1 when the request is fully handled: right choice in the CHOOSE flow, otherwise right intent and every entity slot resolved at top-1.",
                   "grade_task_success",
                   {"flow": "string", "expected_intent": "string", "predicted_intent": "string", "expected_entities": "array",
                    "predicted_entities": "array", "expected_choice": "object", "predicted_choice": "object"}, 0.5, "agents"),
-    SireEvaluator("sire-latency-sla", "SIRE latency within budget",
+    VoiceKitEvaluator("voicekit-latency-sla", "VoiceKit latency within budget",
                   "1 when end-of-speech to first tool call is within the run's latency budget (latency_budget_ms).",
                   "grade_latency_sla", {"latency_ms": "number", "latency_budget_ms": "number"}, 0.5),
 ]
@@ -81,28 +81,28 @@ class EvalGroup:
 
 EVAL_GROUPS: dict[str, EvalGroup] = {
     "e2e": EvalGroup(
-        "e2e", "SIRE voice - end-to-end",
-        ["sire-stt-word-accuracy", "sire-stt-exact-match", "sire-intent-accuracy", "sire-tool-selection",
-         "sire-task-success", "sire-latency-sla"],
+        "e2e", "VoiceKit voice - end-to-end",
+        ["voicekit-stt-word-accuracy", "voicekit-stt-exact-match", "voicekit-intent-accuracy", "voicekit-tool-selection",
+         "voicekit-task-success", "voicekit-latency-sla"],
         lambda row: True,
         llm_judges=["intent_resolution", "tool_call_accuracy"],
     ),
     "entities": EvalGroup(
-        "entities", "SIRE voice - entity resolution",
-        ["sire-stt-entity-recall", "sire-entity-top1", "sire-entity-recall-at-5", "sire-no-confident-wrong"],
+        "entities", "VoiceKit voice - entity resolution",
+        ["voicekit-stt-entity-recall", "voicekit-entity-top1", "voicekit-entity-recall-at-5", "voicekit-no-confident-wrong"],
         lambda row: row.get("flow") != "CHOOSE" and bool(row.get("expected_entities")),
         builtins=["document_retrieval"],
     ),
     "choice": EvalGroup(
-        "choice", "SIRE voice - constrained choice",
-        ["sire-choice-accuracy", "sire-stt-word-accuracy", "sire-tool-selection"],
+        "choice", "VoiceKit voice - constrained choice",
+        ["voicekit-choice-accuracy", "voicekit-stt-word-accuracy", "voicekit-tool-selection"],
         lambda row: row.get("flow") == "CHOOSE",
         llm_judges=["tool_call_accuracy"],
     ),
 }
 
 
-def code_text(evaluator: SireEvaluator) -> str:
+def code_text(evaluator: VoiceKitEvaluator) -> str:
     return "\n".join([
         inspect.getsource(textnorm),
         inspect.getsource(grader_functions),
@@ -110,7 +110,7 @@ def code_text(evaluator: SireEvaluator) -> str:
     ])
 
 
-def _definition(evaluator: SireEvaluator):
+def _definition(evaluator: VoiceKitEvaluator):
     from azure.ai.projects.models import CodeBasedEvaluatorDefinition, EvaluatorMetric
 
     return CodeBasedEvaluatorDefinition(
@@ -144,7 +144,7 @@ def logic_signature(code: str) -> str:
 
 
 def register_evaluators(project, force: bool = False) -> dict[str, str]:
-    """Create (or reuse when the code is unchanged) a catalog version for every SIRE evaluator.
+    """Create (or reuse when the code is unchanged) a catalog version for every VoiceKit evaluator.
 
     Returns the versions to pin in scorecards, including the current built-in evaluator versions.
     """
@@ -174,7 +174,7 @@ def register_evaluators(project, force: bool = False) -> dict[str, str]:
                 "display_name": ev.display_name,
                 "description": ev.description,
                 "definition": definition,
-                "metadata": {"source": "sire_eval/grader_functions.py", "function": ev.function},
+                "metadata": {"source": "voice_eval/grader_functions.py", "function": ev.function},
             },
             headers=EVALUATIONS_PREVIEW_HEADERS,
         )
@@ -209,7 +209,7 @@ def testing_criteria(group: EvalGroup, judge_deployment: str | None, llm_judges:
         ev = BY_NAME[name]
         criteria.append(pin({
             "type": "azure_ai_evaluator",
-            "name": name.removeprefix("sire-"),
+            "name": name.removeprefix("voicekit-"),
             "evaluator_name": name,
             "data_mapping": {f: "{{item.%s}}" % f for f in ev.fields},
             "initialization_parameters": {"threshold": ev.threshold},

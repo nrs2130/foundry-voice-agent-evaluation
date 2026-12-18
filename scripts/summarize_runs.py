@@ -13,9 +13,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sire_eval.runs import load_run  # noqa: E402
-from sire_eval.scoring import aggregate  # noqa: E402
-from sire_eval.settings import RESULTS_DIR  # noqa: E402
+from voice_eval.runs import load_run  # noqa: E402
+from voice_eval.scoring import aggregate  # noqa: E402
+from voice_eval.settings import RESULTS_DIR  # noqa: E402
 
 COLUMNS = [
     ("task_success", "Task success"), ("intent_accuracy", "Intent"), ("tool_selection", "Tool selection"),

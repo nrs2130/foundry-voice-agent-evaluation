@@ -28,7 +28,7 @@ METRICS = [
     ("choice_accuracy", "choice", g.grade_choice_accuracy),
 ]
 # Pass thresholds mirror the Foundry evaluator thresholds.
-THRESHOLDS = {m: BY_NAME[f"sire-{m.replace('_', '-')}"].threshold for m, _, _ in METRICS}
+THRESHOLDS = {m: BY_NAME[f"voicekit-{m.replace('_', '-')}"].threshold for m, _, _ in METRICS}
 
 
 def score_row(row: dict[str, Any]) -> dict[str, float]:

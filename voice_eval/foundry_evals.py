@@ -1,4 +1,4 @@
-"""Submit SIRE run results to Microsoft Foundry Evaluations (one eval group per scorecard)."""
+"""Submit VoiceKit run results to Microsoft Foundry Evaluations (one eval group per scorecard)."""
 
 from __future__ import annotations
 
@@ -212,7 +212,7 @@ def run_summary(run) -> dict[str, Any]:
 
 def code_grader_error_rate(summary: dict[str, Any], group: EvalGroup) -> float:
     """Worst errored fraction across the scorecard's custom code-grader criteria."""
-    names = {name.removeprefix("sire-") for name in group.evaluators}
+    names = {name.removeprefix("voicekit-") for name in group.evaluators}
     worst = 0.0
     for c in summary.get("per_criterion") or []:
         if c["criterion"] not in names:

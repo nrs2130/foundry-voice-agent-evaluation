@@ -219,7 +219,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# --- SIRE voice evaluation demo -------------------------------------------
+# --- VoiceKit voice evaluation demo -------------------------------------------
 # Customer regression corpus (synthetic, but customer-provided) stays local.
 test_data/
 # Foundry workspace: generated datasets (phrases + audio copies), run outputs, evaluator and

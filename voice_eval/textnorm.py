@@ -1,7 +1,7 @@
 """Transcript normalization and scoring helpers shared by local reports and Foundry graders.
 
 This module is embedded verbatim into the Foundry code-based evaluators (see
-``sire_eval/evaluators.py``), so it must stay self-contained: standard library only,
+``voice_eval/evaluators.py``), so it must stay self-contained: standard library only,
 no relative imports, no I/O.
 
 The normalizer mirrors the reading rules used to label the regression corpus:

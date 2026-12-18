@@ -1,6 +1,6 @@
 """Azure AI Search index schemas and document builders for the tenant directory.
 
-The analyzers replicate the production SIRE indexes (keyword names + Double Metaphone /
+The analyzers replicate the production VoiceKit indexes (keyword names + Double Metaphone /
 Beider-Morse / Soundex phonetic fields for people; word-delimiter + shingle + number-split
 char filters for groups) and add fields the tenant-gamma phrases need: facility scoping,
 group memberships ("Zephyrine in Food Services"), member role names ("the charge nurse"),

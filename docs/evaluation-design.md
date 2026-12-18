@@ -1,6 +1,6 @@
 # Evaluation design
 
-This document explains how the SIRE voice evaluation is put together, what each metric means, and how the
+This document explains how the VoiceKit voice evaluation is put together, what each metric means, and how the
 pieces map onto Microsoft Foundry. The [README](../README.md) covers setup and day-to-day commands.
 
 ## Principles
@@ -69,7 +69,7 @@ Only user (`u-`) and group (`g-`) entities are scored; locations and facilities 
 
 ## The agent under test
 
-`sire-voice-agent` is a Foundry **Voice Agent** (`kind: voice`, managed `gpt-realtime-mini`, `mai-transcribe`,
+`voicekit-voice-agent` is a Foundry **Voice Agent** (`kind: voice`, managed `gpt-realtime-mini`, `mai-transcribe`,
 Azure semantic VAD - the production configuration) defined in `azure.yaml` and deployed with `azd`.
 Its instructions are rendered from `agent/instructions.md` and the intent catalog `agent/intents.yaml`.
 
@@ -95,7 +95,7 @@ For every case `scripts/run_voice_eval.py`:
    per-session override is silently ignored - the preflight aborts instead of mislabelling the run.
 3. Streams the WAV (resampled to 24 kHz PCM16) followed by trailing silence. The agent's semantic VAD closes the
    turn and starts the response, as in production; manual commit is only a fallback.
-4. Executes function calls with `sire_eval/search_client.py` (multi-strategy RRF over Azure AI Search, scoped to
+4. Executes function calls with `voice_eval/search_client.py` (multi-strategy RRF over Azure AI Search, scoped to
    the caller's facility) and returns compact results (`id`, `name`, `_match_score`, `_confident`) until the
    agent's final reply.
 5. Records the input transcription, every tool call (arguments, timing, full candidate list), the reply, token
@@ -136,11 +136,11 @@ for 98.8% of the corpus; the remainder are deliberate TTS pronunciation spelling
 
 | Concept | Foundry object |
 |---|---|
-| Custom metric | Evaluator catalog entry, type **code** (`sire-*`), versioned; a new version is created only when the grading logic changes (comment and docstring edits are ignored). Thresholds are passed as `initialization_parameters.threshold`. |
+| Custom metric | Evaluator catalog entry, type **code** (`voicekit-*`), versioned; a new version is created only when the grading logic changes (comment and docstring edits are ignored). Thresholds are passed as `initialization_parameters.threshold`. |
 | Built-in metric | `builtin.document_retrieval`, `builtin.intent_resolution`, `builtin.tool_call_accuracy` (judge deployment from `FOUNDRY_JUDGE_DEPLOYMENT`). |
-| Scorecard | An evaluation with a custom `item_schema` (`ITEM_FIELDS`) and fixed testing criteria: "SIRE voice - end-to-end", "- entity resolution", "- constrained choice". Every criterion pins `evaluator_version`; the scorecard's metadata stores a fingerprint of those versions and submissions with different versions are refused. |
+| Scorecard | An evaluation with a custom `item_schema` (`ITEM_FIELDS`) and fixed testing criteria: "VoiceKit voice - end-to-end", "- entity resolution", "- constrained choice". Every criterion pins `evaluator_version`; the scorecard's metadata stores a fingerprint of those versions and submissions with different versions are refused. |
 | Configuration under test | An evaluation **run** in each scorecard. Run name and metadata carry label, suite, agent name/version, LLM, STT model and search profile. Compare runs in the portal. |
-| Test data | Folder datasets `sire-voice-smoke` / `sire-voice-regression` (harness JSONL + gold manifest + audio), version = hash of the manifest and the harness file (so a prompt change yields a new version). |
+| Test data | Folder datasets `voicekit-voice-smoke` / `voicekit-voice-regression` (harness JSONL + gold manifest + audio), version = hash of the manifest and the harness file (so a prompt change yields a new version). |
 | Local cache | `agent/.foundry/` (Foundry workspace convention): `agent-metadata.yaml` (suites, scorecard IDs, last run), `datasets/`, `evaluators/`, `results/`. |
 
 Implementation notes learned while building this:
@@ -200,7 +200,7 @@ whose 1,200 cases give far more power. Drops within `max_drop` that are neverthe
 *watch* (on the regression suite, agent v4 lost 34 intent cases and gained 12: -1.8 points, p = 0.001).
 Re-run an A/A check after changing models or the runner to re-calibrate.
 
-In CI, run the smoke suite on every pull request that touches `agent/` or `sire_eval/`, and the regression suite
+In CI, run the smoke suite on every pull request that touches `agent/` or `voice_eval/`, and the regression suite
 before a release; authenticate with workload identity (`azure/login` + `AZURE_CREDENTIAL=cli`) and publish the
 Markdown report as a job summary.
 
@@ -209,9 +209,9 @@ Markdown report as a job summary.
 - **New metric**: add a `grade_*` function to `grader_functions.py`, an entry in `EVALUATORS`, attach it to a
   scorecard in `EVAL_GROUPS`, and (if it needs new data) a field in `ITEM_FIELDS` and `voice_runner.result_row`.
   Existing scorecards keep their criteria, so create the new scorecard version under a new name.
-- **New search strategy**: add it in `SireSearchClient`, give it weight 0 in the baseline profile and a weight in
+- **New search strategy**: add it in `VoiceKitSearchClient`, give it weight 0 in the baseline profile and a weight in
   a new profile, then `replay_search.py` against an existing run.
-- **New lane or tenant**: point `SIRE_CORPUS_ROOT` at the new corpus, rebuild the indexes, re-run
+- **New lane or tenant**: point `VoiceKit_CORPUS_ROOT` at the new corpus, rebuild the indexes, re-run
   `prepare_datasets.py`; suites are defined in `SUITES` in that script.
 
 ## Limitations and next steps

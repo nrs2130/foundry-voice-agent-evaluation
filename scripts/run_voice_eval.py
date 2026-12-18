@@ -1,19 +1,19 @@
-"""Run a SIRE evaluation suite through the Foundry Voice Agent and score it in Foundry.
+"""Run a VoiceKit evaluation suite through the Foundry Voice Agent and score it in Foundry.
 
     # baseline: the deployed agent as configured in azure.yaml
     python scripts/run_voice_eval.py --suite smoke --label baseline
 
     # STT or LLM experiment: a candidate agent rendered with a different transcription / voice model
-    python scripts/render_agent_yaml.py --candidate-name sire-voice-agent-stt-4o --candidate-transcription-model gpt-4o-transcribe
-    azd deploy sire-voice-candidate
-    python scripts/run_voice_eval.py --suite smoke --label stt-gpt-4o-transcribe --agent-name sire-voice-agent-stt-4o
+    python scripts/render_agent_yaml.py --candidate-name voicekit-voice-agent-stt-4o --candidate-transcription-model gpt-4o-transcribe
+    azd deploy voicekit-voice-candidate
+    python scripts/run_voice_eval.py --suite smoke --label stt-gpt-4o-transcribe --agent-name voicekit-voice-agent-stt-4o
 
     # search experiment: same agent, different client-side search profile
-    python scripts/run_voice_eval.py --suite smoke --label search-v2 --search-profile sire-rrf-v2
+    python scripts/run_voice_eval.py --suite smoke --label search-v2 --search-profile voicekit-rrf-v2
 
 Results land in agent/.foundry/results/<run>/ (results.jsonl, run.json) and, unless --no-submit,
-one run per scorecard is added to the Foundry evaluations "SIRE voice - end-to-end",
-"SIRE voice - entity resolution" and "SIRE voice - constrained choice" so runs can be compared
+one run per scorecard is added to the Foundry evaluations "VoiceKit voice - end-to-end",
+"VoiceKit voice - entity resolution" and "VoiceKit voice - constrained choice" so runs can be compared
 side by side in the portal.
 """
 
@@ -27,15 +27,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sire_eval.dataset import read_jsonl  # noqa: E402
-from sire_eval.runs import new_run_dir, print_local_summary, save_run, submit_run_dir  # noqa: E402
-from sire_eval.search_client import PROFILES, SireSearchClient  # noqa: E402
-from sire_eval.settings import DATASETS_DIR, get_async_credential, load_settings  # noqa: E402
-from sire_eval.voice_runner import RunConfig, preflight, resolve_audio, run_cases  # noqa: E402
+from voice_eval.dataset import read_jsonl  # noqa: E402
+from voice_eval.runs import new_run_dir, print_local_summary, save_run, submit_run_dir  # noqa: E402
+from voice_eval.search_client import PROFILES, VoiceKitSearchClient  # noqa: E402
+from voice_eval.settings import DATASETS_DIR, get_async_credential, load_settings  # noqa: E402
+from voice_eval.voice_runner import RunConfig, preflight, resolve_audio, run_cases  # noqa: E402
 
 
 def agent_info(settings, agent_name: str) -> dict:
-    from sire_eval.settings import project_client
+    from voice_eval.settings import project_client
 
     agent = project_client(settings).agents.get(agent_name=agent_name).as_dict()
     latest = (agent.get("versions") or {}).get("latest") or {}
@@ -60,13 +60,13 @@ def select_cases(cases: list[dict], args) -> list[dict]:
 
 async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--suite", default="smoke", help="Dataset suite under agent/.foundry/datasets/sire-<suite>.")
+    parser.add_argument("--suite", default="smoke", help="Dataset suite under agent/.foundry/datasets/voicekit-<suite>.")
     parser.add_argument("--label", required=True, help="Short run label shown in Foundry (e.g. baseline, stt-4o).")
-    parser.add_argument("--agent-name", default=None, help="Voice agent name (default: SIRE_AGENT_NAME).")
+    parser.add_argument("--agent-name", default=None, help="Voice agent name (default: VoiceKit_AGENT_NAME).")
     parser.add_argument("--stt-model", default=None,
                         help="Per-session transcription override; the run aborts if the agent does not honor it "
                              "(deploy a candidate agent with --candidate-transcription-model instead).")
-    parser.add_argument("--search-profile", default="sire-rrf-v1", choices=list(PROFILES))
+    parser.add_argument("--search-profile", default="voicekit-rrf-v1", choices=list(PROFILES))
     parser.add_argument("--with-audio-output", action="store_true", help="Keep TTS output (slower, costs more).")
     parser.add_argument("--concurrency", type=int, default=4)
     parser.add_argument("--latency-budget-ms", type=int, default=1500)
@@ -82,7 +82,7 @@ async def main() -> None:
     settings = load_settings()
     settings.require("project_endpoint", "search_endpoint")
     agent_name = args.agent_name or settings.agent_name
-    manifest = DATASETS_DIR / f"sire-{args.suite}" / "cases.jsonl"
+    manifest = DATASETS_DIR / f"voicekit-{args.suite}" / "cases.jsonl"
     if not manifest.exists():
         raise SystemExit(f"{manifest} not found. Run scripts/prepare_datasets.py first.")
     cases = select_cases(read_jsonl(manifest), args)
@@ -120,7 +120,7 @@ async def main() -> None:
         info["session_transcription_model"] = check["transcription_model"]
         run_dir = new_run_dir(args.suite, args.label)
         print(f"Run {run_dir.name}: preflight ok (session model={check['model']}, stt={check['transcription_model']})")
-        async with SireSearchClient(settings, profile=args.search_profile) as search:
+        async with VoiceKitSearchClient(settings, profile=args.search_profile) as search:
             await search.warmup()
             rows = await run_cases(project, cases, cfg, search, on_result=progress)
     info["duration_s"] = round(time.perf_counter() - started, 1)

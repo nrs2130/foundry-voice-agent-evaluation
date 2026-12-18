@@ -20,8 +20,8 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sire_eval.search_schema import build_documents, group_index_definition, user_index_definition  # noqa: E402
-from sire_eval.settings import get_credential, load_settings  # noqa: E402
+from voice_eval.search_schema import build_documents, group_index_definition, user_index_definition  # noqa: E402
+from voice_eval.settings import get_credential, load_settings  # noqa: E402
 
 API_VERSION = "2024-07-01"
 

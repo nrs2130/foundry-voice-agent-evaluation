@@ -1,4 +1,4 @@
-# SIRE intent catalog: the label space used by the voice agent's tools and by the
+# VoiceKit intent catalog: the label space used by the voice agent's tools and by the
 # intent_accuracy evaluator. Names match the regression corpus labels exactly.
 # entity: which search tool usually accompanies the intent (user | group | either | none | choice).
 # Examples use placeholders, never names: names copied from test cases leak the test set into the prompt,

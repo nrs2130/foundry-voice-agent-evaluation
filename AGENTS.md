@@ -7,7 +7,7 @@ agents, read the microsoft-foundry skill first. If you are in VS Code, read the 
 
 ## What this repository is
 
-A regression-evaluation harness for a Foundry **Voice Agent** (`sire-voice-agent`, `kind: voice`) that routes
+A regression-evaluation harness for a Foundry **Voice Agent** (`voicekit-voice-agent`, `kind: voice`) that routes
 spoken clinician commands: intent detection plus person/group resolution against Azure AI Search. See
 [README.md](README.md) for the workflow, [docs/evaluation-design.md](docs/evaluation-design.md) for metric
 definitions and [EVALUATIONS.md](EVALUATIONS.md) for the step-by-step evaluation build guide (keep it in sync when
@@ -15,19 +15,19 @@ evaluation scripts, `ITEM_FIELDS`, `EVALUATORS` or `EVAL_GROUPS` change).
 
 ## Map
 
-- `azure.yaml` is generated: edit `agent/instructions.md`, `agent/intents.yaml` or `sire_eval/agent_spec.py`, then
-  run `python scripts/render_agent_yaml.py` and `azd deploy sire-voice`. Always set
+- `azure.yaml` is generated: edit `agent/instructions.md`, `agent/intents.yaml` or `voice_eval/agent_spec.py`, then
+  run `python scripts/render_agent_yaml.py` and `azd deploy voicekit-voice`. Always set
   `AZURE_DEV_USER_AGENT=microsoft_foundry_skill` inline for azd commands.
-- `sire_eval/textnorm.py` and `sire_eval/grader_functions.py` are shipped verbatim as Foundry code evaluators:
+- `voice_eval/textnorm.py` and `voice_eval/grader_functions.py` are shipped verbatim as Foundry code evaluators:
   keep them standard-library only, with no I/O and no relative imports beyond the guarded one in `grader_functions.py`.
   Changing their logic creates new evaluator versions on the next `scripts/register_evaluators.py` (comment and
   docstring edits are ignored).
-- Scorecards (`EVAL_GROUPS` in `sire_eval/evaluators.py`) have fixed testing criteria; changing criteria means a
+- Scorecards (`EVAL_GROUPS` in `voice_eval/evaluators.py`) have fixed testing criteria; changing criteria means a
   new scorecard, otherwise runs stop being comparable.
-- Rows sent to Foundry must contain every field in `ITEM_FIELDS` (`sire_eval/foundry_evals.py`) with non-null
+- Rows sent to Foundry must contain every field in `ITEM_FIELDS` (`voice_eval/foundry_evals.py`) with non-null
   values; use `to_eval_item()`.
-- Search behaviour is controlled by `PROFILES` in `sire_eval/search_client.py`; add a profile instead of changing
-  the baseline `sire-rrf-v1` so existing runs stay reproducible.
+- Search behaviour is controlled by `PROFILES` in `voice_eval/search_client.py`; add a profile instead of changing
+  the baseline `voicekit-rrf-v1` so existing runs stay reproducible.
 
 ## Conventions
 

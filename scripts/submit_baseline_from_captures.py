@@ -23,11 +23,11 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sire_eval.agent_spec import CHOICE_KIND_TO_INTENT, tool_definitions_for_evaluators  # noqa: E402
-from sire_eval.dataset import read_jsonl  # noqa: E402
-from sire_eval.runs import new_run_dir, print_local_summary, save_run, submit_run_dir  # noqa: E402
-from sire_eval.settings import DATASETS_DIR, load_settings, long_path  # noqa: E402
-from sire_eval.voice_runner import GOLD_KEYS  # noqa: E402
+from voice_eval.agent_spec import CHOICE_KIND_TO_INTENT, tool_definitions_for_evaluators  # noqa: E402
+from voice_eval.dataset import read_jsonl  # noqa: E402
+from voice_eval.runs import new_run_dir, print_local_summary, save_run, submit_run_dir  # noqa: E402
+from voice_eval.settings import DATASETS_DIR, load_settings, long_path  # noqa: E402
+from voice_eval.voice_runner import GOLD_KEYS  # noqa: E402
 
 SELF_REFERENCES = {"me", "myself", "everyone", "self", "i"}
 
@@ -159,7 +159,7 @@ def main() -> None:
     args = parser.parse_args()
 
     settings = load_settings()
-    cases = read_jsonl(DATASETS_DIR / f"sire-{args.suite}" / "cases.jsonl")
+    cases = read_jsonl(DATASETS_DIR / f"voicekit-{args.suite}" / "cases.jsonl")
     rows, missing, config = [], 0, {}
     for case in cases:
         path = capture_path(settings.captures_root, case)
@@ -172,7 +172,7 @@ def main() -> None:
         rows.append(capture_row(case, cap, args.label, args.latency_budget_ms))
     print(f"{len(rows)} captures mapped ({missing} cases have no capture)")
 
-    info = {"label": args.label, "suite": args.suite, "source": "scr-capture", "agent_name": "SIRE production (SCR)",
+    info = {"label": args.label, "suite": args.suite, "source": "scr-capture", "agent_name": "VoiceKit production (SCR)",
             "agent_version": "", "recognition_profile": config.get("recognition.profile", ""),
             "model": config.get("voice_live.model", "gpt-realtime-mini"),
             "stt_model": config.get("voice_live.transcription_model", "mai-transcribe-2"),

@@ -72,15 +72,15 @@ def load_settings() -> Settings:
         subscription_id=_env("AZURE_SUBSCRIPTION_ID"),
         tenant_id=_env("AZURE_TENANT_ID"),
         credential_mode=(_env("AZURE_CREDENTIAL", "cli") or "cli").lower(),
-        agent_name=_env("SIRE_AGENT_NAME", "sire-voice-agent") or "sire-voice-agent",
+        agent_name=_env("VoiceKit_AGENT_NAME", "voicekit-voice-agent") or "voicekit-voice-agent",
         judge_deployment=_env("FOUNDRY_JUDGE_DEPLOYMENT", "gpt-5.4-mini") or "gpt-5.4-mini",
         search_endpoint=_env("AZURE_SEARCH_ENDPOINT"),
-        search_user_index=_env("AZURE_SEARCH_USER_INDEX", "sire-gamma-users") or "sire-gamma-users",
-        search_group_index=_env("AZURE_SEARCH_GROUP_INDEX", "sire-gamma-groups") or "sire-gamma-groups",
+        search_user_index=_env("AZURE_SEARCH_USER_INDEX", "voicekit-gamma-users") or "voicekit-gamma-users",
+        search_group_index=_env("AZURE_SEARCH_GROUP_INDEX", "voicekit-gamma-groups") or "voicekit-gamma-groups",
         search_api_key=_env("AZURE_SEARCH_API_KEY"),
         search_api_version=_env("AZURE_SEARCH_API_VERSION", "2024-07-01") or "2024-07-01",
-        corpus_root=_path("SIRE_CORPUS_ROOT", REPO_ROOT / "test_data/extracted/tenant-gamma-regression-2026-11-11"),
-        captures_root=_path("SIRE_CAPTURES_ROOT", REPO_ROOT / "test_data/extracted/tenant-gamma-regression-2026-11-11-captures"),
+        corpus_root=_path("VoiceKit_CORPUS_ROOT", REPO_ROOT / "test_data/extracted/tenant-gamma-regression-2026-11-11"),
+        captures_root=_path("VoiceKit_CAPTURES_ROOT", REPO_ROOT / "test_data/extracted/tenant-gamma-regression-2026-11-11-captures"),
     )
 
 

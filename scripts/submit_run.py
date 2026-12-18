@@ -12,8 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sire_eval.evaluators import EVAL_GROUPS  # noqa: E402
-from sire_eval.runs import resolve_run_dir, submit_run_dir  # noqa: E402
+from voice_eval.evaluators import EVAL_GROUPS  # noqa: E402
+from voice_eval.runs import resolve_run_dir, submit_run_dir  # noqa: E402
 
 
 def main() -> None:

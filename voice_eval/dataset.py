@@ -42,7 +42,7 @@ def case_key(usage: str, lane: str, case_id: str) -> str:
 
 
 def stable_order(case_id: str) -> str:
-    return hashlib.sha1(("sire-eval/" + case_id).encode("utf-8")).hexdigest()
+    return hashlib.sha1(("voicekit-eval/" + case_id).encode("utf-8")).hexdigest()
 
 
 def expected_entities(slots: dict[str, list[str]], names: dict[str, str]) -> list[dict[str, Any]]:
